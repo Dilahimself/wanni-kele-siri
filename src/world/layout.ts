@@ -19,6 +19,13 @@ export const HOTEL: P = [28, 15]; export const HOTEL_ROT = -2.2;
 export const POLICE: P = [30, 64];
 export const MADUWA: P = [384, -374]; export const MADUWA_ROT = 0.55;
 export const PILLAR: P = [244, -98];
+/** හන්දියේ වැඩපොළ අංගනය, සමිතියේ යන්ත්‍ර අංගනය, පිට්ටනිය, කමත, පරණ මෝල */
+export const JLOT: P = [-41, 12]; export const SLOT: P = [-168, -4]; export const GROUND: P = [-14, 48];
+export const MARKET: P = [32, -40]; export const SCHOOL: P = [106, 253]; export const KITE: P = [-70, -90]; export const HOP: P = [-72, 50];
+export const PUMP: P = [-34, 15]; export const BUSSTOP: P = [15, 1.5];
+/** කිලෝමීටර් 1.6ක ධාවන වටය. පළමු කොටස මීටර් 350ක කෙළින් පාරක්. */
+export const TRACK: P[] = [[-462, -130], [-462, -20], [-462, 80], [-462, 180], [-462, 236], [-474, 270], [-506, 286], [-542, 272], [-562, 236], [-564, 170], [-549, 100], [-562, 30], [-564, -60], [-555, -150], [-565, -240], [-555, -330], [-562, -400], [-546, -444], [-512, -460], [-478, -444], [-463, -400], [-470, -320], [-462, -230], [-462, -130]];
+export const START: P = [-462, 60]; export const KAMATHA: P = [-444, 62]; export const MILL: P = [-538, -186];
 export const STAKES: P[] = [[-224.6, 59], [-224.6, 78], [-224.6, 104]];
 export const STEPS: P = [-90, -226];
 export const TREE_CLUE: P = [303, -221]; export const ROCK_CLUE: P = [320, -297]; export const REED_CLUE: P = [349, -337];
@@ -36,6 +43,7 @@ export const ROADS: { w: number; pts: P[]; id: string }[] = [
   { id: 'forest', w: 2.2, pts: [[214, -44], [236, -160], [300, -230], [330, -310], [392, -360]] },
   { id: 'north', w: 2.6, pts: [[4, -262], [30, -330], [70, -420], [60, -640]] },
   { id: 'lane', w: 2.6, pts: [[-26, -110], [-60, -118], [-92, -104], [-112, -70], [-104, -34], [-92, -3]] },
+  { id: 'track', w: 6.6, pts: TRACK },
 ];
 /** වැව් බැම්ම දිගේ ඇවිදින මාර්ගය */
 export const BUND_PATH: P[] = Array.from({ length: 21 }, (_, i) => { const a = -0.12 + (i / 20) * (Math.PI + 0.24); return [TANK.x + Math.cos(a) * TANK.rx * 1.075, TANK.z + Math.sin(a) * TANK.rz * 1.085]; });
@@ -89,7 +97,7 @@ export const HOUSES: HouseSpec[] = [
 ];
 /** භූමිය සමතලා කරන තැන් [x,z,අරය] */
 export const PADS: [number, number, number][] = [
-  [HOME[0], HOME[1] + 2, 24], [0, -6, 22], [SHOP[0], SHOP[1], 10], [TEMPLE[0], TEMPLE[1], 27], [WELL[0], WELL[1], 6], [HOTEL[0], HOTEL[1], 10], [MADUWA[0], MADUWA[1], 9],
+  [HOME[0], HOME[1] + 2, 24], [0, -6, 22], [SHOP[0], SHOP[1], 10], [TEMPLE[0], TEMPLE[1], 27], [WELL[0], WELL[1], 6], [HOTEL[0], HOTEL[1], 10], [MADUWA[0], MADUWA[1], 9], [JLOT[0], JLOT[1], 13], [SLOT[0], SLOT[1], 14], [GROUND[0], GROUND[1], 13], [MARKET[0], MARKET[1], 11], [KAMATHA[0], KAMATHA[1], 10], [MILL[0], MILL[1], 9],
   ...HOUSES.map((h) => [h.x, h.z, 9] as [number, number, number]),
 ];
 export const inPoly = (x: number, z: number, p: P[]) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > z !== p[j][1] > z && x < ((p[j][0] - p[i][0]) * (z - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };

@@ -3,7 +3,7 @@ import raw from './lines.json';
 export const VOICE_WHO: Record<string, { si: string; npc?: string }> = {
   p: { si: '' }, k: { si: 'කුසුමා ආච්චි', npc: 'achchi' }, m: { si: 'මාලිනී නැන්දා', npc: 'malini' }, s: { si: 'සෝමපාල මාමා', npc: 'somapala' },
   n: { si: 'ෆාරුක් නානා', npc: 'nana' }, r: { si: 'රුවන් අයියා', npc: 'ruwan' }, t: { si: 'තාරකා', npc: 'tharaka' }, l: { si: 'නිලූකා', npc: 'niluka' },
-  j: { si: 'ජයසේන රාළහාමි', npc: 'jayasena' }, g: { si: 'සීයා' }, f: { si: 'ලේකම් රේණුකා', npc: 'renuka' }, v: { si: 'විජේ මුදලාලි', npc: 'wije' }, c: { si: 'සඳු', npc: 'kid' }, x: { si: 'ගුවන්විදුලිය' },
+  j: { si: 'ජයසේන රාළහාමි', npc: 'jayasena' }, g: { si: 'සීයා' }, f: { si: 'ලේකම් රේණුකා', npc: 'renuka' }, v: { si: 'විජේ මුදලාලි', npc: 'wije' }, c: { si: 'සඳු', npc: 'kid' }, x: { si: 'ගුවන්විදුලිය' }, d: { si: 'දිනේෂ්', npc: 'dinesh' }, h: { si: 'සුමනා කිරි අම්මා', npc: 'sumana' },
 };
 export interface Line { v: string; t: string; /** හඬ → [තත්පර, වචන ආරම්භ වේලාවන්] */ a: Record<string, [number, number[]]> }
 export const LINES = raw as unknown as Record<string, Line>;

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BEDS, FIELDS, HALF, HOME, HOUSES, PADS, ROCK, SHOP, TEMPLE } from './layout';
+import { BEDS, FIELDS, GROUND, KAMATHA, START, HALF, HOME, HOUSES, PADS, ROCK, SHOP, TEMPLE } from './layout';
 import { fbm, G, Height, N, noise, STEP } from './heightfield';
 import { canvas, tex, texBlades, texDetail } from './tex';
 import { U } from './env';
@@ -37,10 +37,13 @@ export function paint(H: Height, size: number) {
     }
     // ගුරු පාරවල්
     const stroke = (l: { pts: [number, number][] }, w: number, c: string) => { g.strokeStyle = c; g.lineWidth = w * S; g.beginPath(); l.pts.forEach(([x, z], i) => (i ? g.lineTo(X(x), X(z)) : g.moveTo(X(x), X(z)))); g.stroke(); };
-    const W = [5.6, 3.2, 4.4, 5, 4, 2.2, 2.6, 2.6];
+    const W = [5.6, 3.2, 4.4, 5, 4, 2.2, 2.6, 2.6, 6.6];
     H.roads.forEach((l, i) => { stroke(l, W[i] + 1.7, 'rgba(150,104,58,.4)'); }); H.roads.forEach((l, i) => stroke(l, W[i] + 0.5, 'rgba(176,102,58,.8)')); H.roads.forEach((l, i) => stroke(l, W[i] - 0.3, '#c27a4a'));
     const j = g.createRadialGradient(X(1), X(-4), 0, X(1), X(-4), 17 * S); j.addColorStop(0, '#c98554'); j.addColorStop(0.75, '#c27a4a'); j.addColorStop(1, 'rgba(194,122,74,0)'); g.fillStyle = j; g.beginPath(); g.arc(X(1), X(-4), 17 * S, 0, 7); g.fill();
     H.roads.forEach((l, i) => { for (const s of [-1, 1]) { g.strokeStyle = 'rgba(120,62,34,.34)'; g.lineWidth = 0.34 * S; g.beginPath(); l.pts.forEach(([x, z], k) => { const q = l.pts[Math.min(k + 1, l.pts.length - 1)], p = l.pts[Math.max(0, k - 1)], a = Math.atan2(q[1] - p[1], q[0] - p[0]), o = s * Math.min(0.85, W[i] * 0.2); const xx = X(x - Math.sin(a) * o), zz = X(z + Math.cos(a) * o); if (k) g.lineTo(xx, zz); else g.moveTo(xx, zz); }); g.stroke(); } l.pts.forEach(([x, z]) => { for (let q = 0; q < 5; q++) { g.fillStyle = r() < 0.5 ? 'rgba(232,170,118,.3)' : 'rgba(110,58,32,.24)'; g.beginPath(); g.ellipse(X(x + (r() - 0.5) * W[i] * 0.9), X(z + (r() - 0.5) * W[i] * 0.9), (0.15 + r() * 0.7) * S, (0.1 + r() * 0.4) * S, r() * 3, 0, 7); g.fill(); } }); });
+    // ධාවන වටයේ තාර, මැද ඉරි, කහ ආරම්භක කොටුව
+    { const t = H.roads[8]; stroke(t, 6.3, '#6a625a'); stroke(t, 5.7, '#54504c'); g.setLineDash([3 * S, 4 * S]); stroke(t, 0.18, '#e8dfc4'); g.setLineDash([]); g.strokeStyle = '#ffce2a'; g.lineWidth = 0.35 * S; g.strokeRect(X(START[0] - 2.6), X(START[1] - 5), 5.2 * S, 10 * S); for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? '#fff' : '#222'; g.fillRect(X(START[0] - 2.7 + i * 0.45), X(START[1] + 5.2), 0.45 * S, 0.8 * S); } }
+    { g.fillStyle = '#7fae4a'; g.beginPath(); g.arc(X(GROUND[0]), X(GROUND[1]), 12 * S, 0, 7); g.fill(); g.fillStyle = '#c9a26a'; g.save(); g.translate(X(GROUND[0]), X(GROUND[1])); g.rotate(0.25); g.fillRect(-1.3 * S, -8 * S, 2.6 * S, 16 * S); g.restore(); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 0.16 * S; g.beginPath(); g.arc(X(GROUND[0]), X(GROUND[1]), 11.6 * S, 0, 7); g.stroke(); g.fillStyle = '#c59a66'; g.beginPath(); g.arc(X(KAMATHA[0]), X(KAMATHA[1]), 7.5 * S, 0, 7); g.fill(); }
     void HOME; void SHOP; void HOUSES; void TEMPLE;
   }, 3);
   return { big, cover };

@@ -1,6 +1,7 @@
 import { type GameState, SAVE_VERSION, newGame } from '../core/state';
 import { ITEMS } from '../data/items';
 import { CROPS } from '../data/crops';
+import { ensureFleet, okRoad } from '../systems/road';
 export interface SaveFile { app: 'wanni-kele-siri'; v: number; at: number; state: GameState }
 export const pack = (state: GameState): SaveFile => ({ app: 'wanni-kele-siri', v: SAVE_VERSION, at: Date.now(), state: structuredClone(state) });
 const num = (v: unknown, a: number, b: number) => typeof v === 'number' && Number.isFinite(v) && v >= a && v <= b;
@@ -23,6 +24,7 @@ export function unpack(raw: unknown): { ok: true; save: SaveFile } | { ok: false
     if (!Array.isArray(s.clues) || !Array.isArray(s.txDone) || !Array.isArray(s.ledger) || !Array.isArray(s.weather.slots) || !num(s.weather.now, 0, 3)) return bad('සුරැකුම හානි වෙලා.');
     if (!Object.values(s.missions).every((m) => Array.isArray(m?.done)) || !['m01', 'm02', 'm02b', 'm15'].every((m) => s.missions[m])) return bad('සුරැකුමේ කතාව හානි වෙලා.');
     if (!Array.isArray(s.txs) || !num(s.tab?.owe, 0, 1e6) || (s.loan && (!num(s.loan.principal, 0, 1e6) || !num(s.loan.interest, 0, 1e6) || !num(s.loan.due, 0, 1e8))) || !['p1', 'p2'].includes(s.voice)) return bad('සුරැකුමේ ණය හෝ ගිණුම් විස්තර හානි වෙලා.');
+    if (!okRoad(s.road)) return bad('සුරැකුමේ වාහන විස්තර හානි වෙලා.');
   } catch { return bad('සුරැකුම හානි වෙලා.'); }
   return { ok: true, save: { ...f, v: SAVE_VERSION, state: s } };
 }
@@ -37,5 +39,6 @@ export function migrate(s: GameState, from: number): GameState {
   // 0.1 සුරැකුම්: හඬ චරිතයට ගැළපෙන්න. අලුත් ණයක් පවරන්නේ නැත.
   if (from < 2 && !src.voice) out.voice = (out.look as { kind?: string })?.kind === 'girl' ? 'p2' : 'p1';
   out.v = SAVE_VERSION;
-  return structuredClone(out) as unknown as GameState;
+  // 0.3: ලැයිස්තුවේ නැති රථ පමණක් එක් වරක් එකතු වේ. පරණ සුරැකුමක අලුත් ණයක් නැත.
+  const g = structuredClone(out) as unknown as GameState; if (g.road && typeof g.road.v === 'object') ensureFleet(g); return g;
 }

@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { BANYAN, BEDS, BUND_PATH, DIGS, DOCK, HOTEL, MADUWA, PILLAR, REED_CLUE, ROCK_CLUE, STAKES, STEPS, TREE_CLUE, FIELDS, findBridges, HOME, HOUSES, PELA, ROCK, SHOP, SLUICE, TEMPLE, WELL, type HouseSpec } from './layout';
+import { BANYAN, BEDS, BUND_PATH, DIGS, DOCK, HOP, KITE, MARKET, GROUND, JLOT, KAMATHA, MILL, SLOT, HOTEL, MADUWA, PILLAR, REED_CLUE, ROCK_CLUE, STAKES, STEPS, TREE_CLUE, FIELDS, findBridges, HOME, HOUSES, PELA, ROCK, SHOP, SLUICE, TEMPLE, WELL, type HouseSpec } from './layout';
 import { Height, fbm, noise } from './heightfield';
 import type { Colliders } from './colliders';
 import { paintGeo } from './vegetation';
 import { canvas, tex, texPlaster, texSign, texStone, texThatch, texTile, texWood } from './tex';
 import { mulberry } from '../core/rng';
-import { buildPlaces, type Places } from './places';
+import { buildPlaces, buildRoadside, type Places } from './places';
 export type Mat = 'tile' | 'plaster' | 'wood' | 'thatch' | 'tin' | 'stone' | 'plain';
 const C = new THREE.Color(), D = Math.PI / 180;
 export function box(w: number, h: number, d: number, s = 0.5) { const g = new THREE.BoxGeometry(w, h, d), u = g.attributes.uv, dim = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]]; for (let i = 0; i < 24; i++) { const [a, b] = dim[Math.floor(i / 4)]; u.setXY(i, u.getX(i) * a * s, u.getY(i) * b * s); } return g; }
@@ -23,7 +23,7 @@ export const quad = (p: number[][], uv: number[][]) => { const g = new THREE.Buf
 export const tri = (p: number[][], uv: number[][]) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p.flat(), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv.flat(), 2)); g.computeVertexNormals(); return g; };
 const TS = 0.36;
 /** ගල් නොවැටෙන්න ඕනෙ කතා තැන් [x, z, අරය] */
-const KEEP: [number, number, number][] = [[...MADUWA, 6], [...HOTEL, 7], [...PILLAR, 6], [...TREE_CLUE, 4], [...ROCK_CLUE, 4], [...REED_CLUE, 4], [...STEPS, 5], ...[...STAKES, ...DIGS].map((p) => [p[0], p[1], 2.5] as [number, number, number])];
+const KEEP: [number, number, number][] = [[...MADUWA, 6], [...HOTEL, 7], [...JLOT, 14], [...SLOT, 15], [...GROUND, 14], [...MARKET, 11], [...KITE, 10], [...HOP, 6], [...KAMATHA, 9], [...MILL, 8], [...PILLAR, 6], [...TREE_CLUE, 4], [...ROCK_CLUE, 4], [...REED_CLUE, 4], [...STEPS, 5], ...[...STAKES, ...DIGS].map((p) => [p[0], p[1], 2.5] as [number, number, number])];
 /** z දිගේ බෑවුම් දෙකක්. ez0 පිටුපස, ez1 ඉදිරිපස. */
 export function gable(b: Batch, w: number, ez0: number, y0: number, ez1: number, y1: number, ry: number, col: string, mat: Mat = 'tile', rz = 0) {
   const h = w / 2, L1 = Math.hypot(ez1 - rz, ry - y1) * TS, L0 = Math.hypot(rz - ez0, ry - y0) * TS, W = w * TS, t = 0.12;
@@ -124,7 +124,7 @@ export function buildVillage(H: Height, col: Colliders): Built {
   // වක්කඩේ හිර වූ වියළි අතු
   const br = new Batch().at(-219.2, H.at(-219, 48) + 0.05, 48); for (let i = 0; i < 22; i++) br.add('wood', cyl(0.015 + r() * 0.03, 0.03 + r() * 0.03, 0.9 + r() * 1.1, 5), r() < 0.5 ? '#7a5a3a' : '#a08058', (r() - 0.5) * 0.9, 0.12 + r() * 0.45, (r() - 0.5) * 1.3, r() * 3, r() * 3, r() * 3); for (let i = 0; i < 30; i++) br.add('plain', new THREE.CircleGeometry(0.09, 5), ['#b98a3e', '#8a5a2e', '#c9a050'][i % 3], (r() - 0.5) * 1.2, 0.1 + r() * 0.5, (r() - 0.5) * 1.5, r() * 3, r() * 3); const branches = br.build(mats); group.add(branches);
   const ub = new Batch(); ub.add('wood', cyl(0.024, 0.03, 1.25, 7), '#a87a4a', 0, 0.62); ub.add('plain', box(0.2, 0.26, 0.025), '#5c6064', 0, 1.12, 0.17, 1.15); ub.add('plain', box(0.2, 0.05, 0.03), '#b9bec0', 0, 1.06, 0.29, 1.15); ub.add('plain', cyl(0.045, 0.045, 0.08, 8), '#4a4e52', 0, 1.18, 0.02); const udalla = ub.build(mats);
-  const places = buildPlaces(H, col, group, mats, lamps);
+  const places = buildPlaces(H, col, group, mats, lamps); buildRoadside(H, col, group, mats);
   const gm = new THREE.Mesh(mergeGeometries(glowG)!, glow); group.add(gm);
   return { places, group, mats, windowGlow: glow, lamps, bedMat: mats.plain, udalla, boat: boats, branches, birds: { m: em, p: bp } };
 }
