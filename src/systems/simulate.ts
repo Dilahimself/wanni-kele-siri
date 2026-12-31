@@ -3,6 +3,7 @@ import { ITEMS, type ItemId } from '../data/items';
 import { rollDayWeather, stepWeather } from './weather';
 import { stepBeds } from './farm';
 import { stepShopDay } from './economy';
+import { stepCreditDay } from './credit';
 import { addItem, canAdd, countItem, removeItem, stepSpoil } from './inventory';
 import type { Result } from './farm';
 
@@ -23,7 +24,7 @@ export function stepWorldHour(s: GameState, hour: number): string[] {
     s.weather.slots = s.weather.next;
     s.weather.dryDays = s.weather.slots.some((x) => x >= 2) ? 0 : s.weather.dryDays + 1;
     s.weather.next = rollDayWeather(s, dayOf(s) + 1);
-    stepShopDay(s);
+    stepShopDay(s); stepCreditDay(s);
     s.needs.protein = Math.round(s.needs.protein * 0.4);
   }
   stepWeather(s, hour); stepTank(s, hour); stepBeds(s, hour);

@@ -21,18 +21,21 @@ export function unpack(raw: unknown): { ok: true; save: SaveFile } | { ok: false
     if (typeof s.look.name !== 'string' || !['boy', 'girl'].includes(s.look.kind)) return bad('සුරැකුමේ චරිතය හානි වෙලා.');
     s.look.name = s.look.name.slice(0, 16);
     if (!Array.isArray(s.clues) || !Array.isArray(s.txDone) || !Array.isArray(s.ledger) || !Array.isArray(s.weather.slots) || !num(s.weather.now, 0, 3)) return bad('සුරැකුම හානි වෙලා.');
-    if (!['m01', 'm02', 'm02b'].every((m) => Array.isArray(s.missions[m]?.done))) return bad('සුරැකුමේ කතාව හානි වෙලා.');
+    if (!Object.values(s.missions).every((m) => Array.isArray(m?.done)) || !['m01', 'm02', 'm02b', 'm15'].every((m) => s.missions[m])) return bad('සුරැකුමේ කතාව හානි වෙලා.');
+    if (!Array.isArray(s.txs) || !num(s.tab?.owe, 0, 1e6) || (s.loan && (!num(s.loan.principal, 0, 1e6) || !num(s.loan.interest, 0, 1e6) || !num(s.loan.due, 0, 1e8))) || !['p1', 'p2'].includes(s.voice)) return bad('සුරැකුමේ ණය හෝ ගිණුම් විස්තර හානි වෙලා.');
   } catch { return bad('සුරැකුම හානි වෙලා.'); }
   return { ok: true, save: { ...f, v: SAVE_VERSION, state: s } };
 }
 /** පරණ අනුවාදවල නැති ක්ෂේත්‍ර අලුත් මූලික අගයන්ගෙන් පුරවයි. */
-export function migrate(s: GameState, _from: number): GameState {
+export function migrate(s: GameState, from: number): GameState {
   const d = newGame(typeof s.seed === 'number' ? s.seed : 1) as unknown as Record<string, unknown>;
   const src = s as unknown as Record<string, unknown>, out: Record<string, unknown> = {};
   for (const k of Object.keys(d)) {
     const a = d[k], b = src[k];
     out[k] = b === undefined ? a : a && typeof a === 'object' && !Array.isArray(a) && b && typeof b === 'object' ? { ...(a as object), ...(b as object) } : b;
   }
+  // 0.1 සුරැකුම්: හඬ චරිතයට ගැළපෙන්න. අලුත් ණයක් පවරන්නේ නැත.
+  if (from < 2 && !src.voice) out.voice = (out.look as { kind?: string })?.kind === 'girl' ? 'p2' : 'p1';
   out.v = SAVE_VERSION;
   return structuredClone(out) as unknown as GameState;
 }

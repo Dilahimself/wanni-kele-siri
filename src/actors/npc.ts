@@ -2,13 +2,13 @@ import * as THREE from 'three';
 import { Animator, buildHumanoid, type Act } from './humanoid';
 import { LOOKS, type LookName } from './looks';
 import { route } from './nav';
-import type { P } from '../world/layout';
+import { HOTEL, HOTEL_ROT, local, type P } from '../world/layout';
 import type { World } from '../world/world';
 export interface Spot { from: number; to: number; at: P; yaw: number; act: Act; where: string; /** ගේ ඇතුළේ — නොපෙනේ */ hidden?: boolean; lie?: boolean; dy?: number }
 export interface NpcDef { id: string; si: string; look: LookName; plan: Spot[] }
 const S = (from: number, to: number, at: P, yaw: number, act: Act, where: string, o: Partial<Spot> = {}): Spot => ({ from, to, at, yaw, act, where, ...o });
 const home = (x: number, z: number) => (from: number, to: number) => S(from, to, [x, z], 0, 'none', 'ගෙදර', { hidden: true });
-const hM = home(-44, -61), hR = home(-70, -135), hS = home(-152, 97), hW = home(28, -124), hV = home(50, 208), hT = home(-61, 30), hD = home(101, 186), hK = home(-88, -53);
+const hM = home(-44, -61), hR = home(-70, -135), hS = home(-152, 97), hW = home(28, -124), hV = home(50, 208), hT = home(-61, 30), hD = home(101, 186), hK = home(-88, -53), hN = home(36.4, 43.6), hJ = home(26, 64), hL = home(189, -124), hF = home(-137, -43); const nH = local(HOTEL, HOTEL_ROT, 1.2, 1), nK = local(HOTEL, HOTEL_ROT, 2.7, 1.3);
 /** දින චර්යා. පැය 24ක් සම්පූර්ණයෙන් ආවරණය වේ. */
 export const NPCS: NpcDef[] = [
   { id: 'achchi', si: 'කුසුමා ආච්චි', look: 'achchi', plan: [S(4.8, 9, [-106.4, 114.6], 2.4, 'sweep', 'ගෙදර මිදුලේ'), S(9, 12, [-113.6, 108.35], 0, 'sit', 'ඉස්තෝප්පුවේ', { dy: 0.1 }), S(12, 14, [-114, 102.3], Math.PI, 'talk', 'කුස්සියේ'), S(14, 18.4, [-113.6, 108.35], 0, 'sit', 'ඉස්තෝප්පුවේ', { dy: 0.1 }), S(18.4, 21, [-114, 102.3], Math.PI, 'talk', 'කුස්සියේ'), S(21, 28.8, [-113.6, 105.6], 1.57, 'sleep', 'නිදි', { lie: true })] },
@@ -19,7 +19,11 @@ export const NPCS: NpcDef[] = [
   { id: 'weda', si: 'සිරිවර්ධන වෙද මහතා', look: 'weda', plan: [S(6.5, 11.5, [56, 206.5], -0.6, 'none', 'වෙද ගෙදර ඉස්සරහ'), hV(11.5, 15.5), S(15.5, 18.2, [10.5, -16.2], -0.2, 'none', 'නුග ගහ යට'), hV(18.2, 30.5)] },
   { id: 'tharaka', si: 'තාරකා', look: 'tharaka', plan: [S(7.6, 13.6, [111, 255], -1.4, 'talk', 'පාසල ළඟ'), hT(13.6, 15.2), S(15.2, 18.3, [249, -94], 1.9, 'none', 'පන්සල් දොරටුව ළඟ'), hT(18.3, 31.6)] },
   { id: 'doctor', si: 'දොස්තර නෝනා', look: 'doctor', plan: [S(8, 16, [97.5, 188], -1.4, 'none', 'සායනය ඉස්සරහ'), S(16, 17.8, [-7, -13.6], 2.6, 'none', 'කඩේ ළඟ'), hD(17.8, 32)] },
-  { id: 'kid', si: 'පොඩි එකා', look: 'girl', plan: [S(6.4, 7.6, [6, -14], 1, 'none', 'නුග ගහ යට'), S(7.6, 13.4, [108, 250], -1.4, 'none', 'පාසලේ'), S(13.4, 18.2, [14.5, -14.6], 0, 'talk', 'නුග ගහ යට'), hK(18.2, 30.4)] },
+  { id: 'nana', si: 'ෆාරුක් නානා', look: 'nana', plan: [S(5.9, 11, nH, HOTEL_ROT, 'talk', 'හෝටලයේ'), S(11, 15, nK, HOTEL_ROT, 'none', 'හෝටලයේ ලිප ළඟ'), S(15, 17.5, nH, HOTEL_ROT, 'none', 'හෝටලයේ'), S(17.5, 21.6, nK, HOTEL_ROT, 'talk', 'කොත්තු තලය ළඟ'), hN(21.6, 29.9)] },
+  { id: 'jayasena', si: 'ජයසේන රාළහාමි', look: 'jayasena', plan: [S(7, 12, [22.6, 63], -1.57, 'none', 'මුරපොළ ඉස්සරහ'), S(12, 14, [21, 11.5], -2.2, 'none', 'නානාගේ හෝටලේ ළඟ'), S(14, 18.5, [22.6, 63], -1.57, 'none', 'මුරපොළ ඉස්සරහ'), hJ(18.5, 31)] },
+  { id: 'niluka', si: 'නිලූකා', look: 'niluka', plan: [S(6.2, 11, [216, -52], -0.6, 'none', 'කැලේ පාරේ මුලදී'), hL(11, 15.5), S(15.5, 22.5, [115, 97.2], 0.4, 'none', 'වෙලේ පැල ළඟ'), hL(22.5, 30.2)] },
+  { id: 'renuka', si: 'සමිතියේ ලේකම් රේණුකා', look: 'renuka', plan: [S(8, 12, [-264.5, 15.6], 0.2, 'none', 'සමිති ශාලාවේ'), S(12, 13.5, [-6.4, -3], 0.8, 'none', 'හන්දියේ'), S(13.5, 18.4, [-264.5, 15.6], 0.2, 'none', 'සමිති ශාලාවේ'), hF(18.4, 32)] },
+  { id: 'kid', si: 'සඳු', look: 'girl', plan: [S(6.4, 7.6, [6, -14], 1, 'none', 'නුග ගහ යට'), S(7.6, 13.4, [108, 250], -1.4, 'none', 'පාසලේ'), S(13.4, 18.2, [14.5, -14.6], 0, 'talk', 'නුග ගහ යට'), hK(18.2, 30.4)] },
 ];
 export class Npc {
   g = new THREE.Group(); anim: Animator; private look: LookName; x = 0; z = 0; y = 0; yaw = 0; path: P[] = []; spot!: Spot; talkT = 0; visible = true; override: { at: P; yaw: number; act: Act } | null = null; private key = ''; speed = 0; props: THREE.Object3D[] = []; face: { x: number; z: number } | null = null;

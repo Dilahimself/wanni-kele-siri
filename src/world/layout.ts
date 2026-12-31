@@ -14,6 +14,18 @@ export const WELL: P = [-125.5, 117.5];
 export const VAKKADA: P = [-219, 48];
 export const FISH: P = [-227.6, 50.8];
 export const SAMITHI: P = [-262, 10];
+/** නානාගේ හෝටලය, මුරපොළ, පරණ පැල් මඩුව සහ කතාවේ ලකුණු ඇති තැන් */
+export const HOTEL: P = [28, 15]; export const HOTEL_ROT = -2.2;
+export const POLICE: P = [30, 64];
+export const MADUWA: P = [384, -374]; export const MADUWA_ROT = 0.55;
+export const PILLAR: P = [244, -98];
+export const STAKES: P[] = [[-224.6, 59], [-224.6, 78], [-224.6, 104]];
+export const STEPS: P = [-90, -226];
+export const TREE_CLUE: P = [303, -221]; export const ROCK_CLUE: P = [320, -297]; export const REED_CLUE: P = [349, -337];
+export const TAMARIND: P = [150, 128];
+export const DIGS: P[] = [[-215.5, 92], [-215.5, 112], [-214.5, 131]];
+/** දේශීය ලක්ෂ්‍යයක් ලෝකයට */
+export const local = ([x, z]: P, rot: number, lx: number, lz: number): P => [x + lx * Math.cos(rot) + lz * Math.sin(rot), z - lx * Math.sin(rot) + lz * Math.cos(rot)];
 export const BEDS: P[] = [0, 1, 2].flatMap((r) => [[-96.4, 97 + r * 5], [-91.4, 97 + r * 5]] as P[]);
 export const ROADS: { w: number; pts: P[]; id: string }[] = [
   { id: 'south', w: 5.6, pts: [[0, 0], [8, 40], [28, 95], [60, 150], [90, 250], [96, 400], [84, 640]] },
@@ -73,10 +85,11 @@ export const HOUSES: HouseSpec[] = [
   { x: 186, z: -128, rot: 0.6, w: 7.6, d: 6, wall: '#efe0c4', roof: '#e07440', type: 'gable' },
   { x: -262, z: 9, rot: 0, w: 10, d: 6, wall: '#f1e4c6', roof: '#ea7a44', type: 'hip' },
   { x: 40, z: 45, rot: -1.9, w: 7.4, d: 6, wall: '#f2e2c2', roof: '#f28450', type: 'hip' },
+  { x: POLICE[0], z: POLICE[1], rot: -Math.PI / 2, w: 8, d: 5.6, wall: '#dfe9ee', roof: '#d8693c', type: 'gable' },
 ];
 /** භූමිය සමතලා කරන තැන් [x,z,අරය] */
 export const PADS: [number, number, number][] = [
-  [HOME[0], HOME[1] + 2, 24], [0, -6, 22], [SHOP[0], SHOP[1], 10], [TEMPLE[0], TEMPLE[1], 27], [WELL[0], WELL[1], 6],
+  [HOME[0], HOME[1] + 2, 24], [0, -6, 22], [SHOP[0], SHOP[1], 10], [TEMPLE[0], TEMPLE[1], 27], [WELL[0], WELL[1], 6], [HOTEL[0], HOTEL[1], 10], [MADUWA[0], MADUWA[1], 9],
   ...HOUSES.map((h) => [h.x, h.z, 9] as [number, number, number]),
 ];
 export const inPoly = (x: number, z: number, p: P[]) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > z !== p[j][1] > z && x < ((p[j][0] - p[i][0]) * (z - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };

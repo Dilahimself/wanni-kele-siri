@@ -1,7 +1,7 @@
 export type ItemId =
   | 'udalla' | 'bottle' | 'torch' | 'paddySeed' | 'rice' | 'dhal' | 'coconut' | 'homeMeal' | 'riceDhal' | 'fishBun' | 'waterBottle' | 'biscuit'
   | 'seedBean' | 'seedOkra' | 'seedGourd' | 'seedBrinjal' | 'seedChilli' | 'compost'
-  | 'bean' | 'okra' | 'gourd' | 'brinjal' | 'chilli' | 'cashew';
+  | 'bean' | 'okra' | 'gourd' | 'brinjal' | 'chilli' | 'cashew' | 'kottu' | 'tea';
 export interface ItemDef {
   si: string; icon: string; kg: number; price: number; kind: 'tool' | 'food' | 'seed' | 'crop' | 'stuff';
   desc: string; /** ක්‍රීඩා ලකුණු. සැබෑ පෝෂණ අගයන් නොවේ. */ sat?: number; protein?: number; water?: number; keepDays?: number; stock?: number;
@@ -30,6 +30,8 @@ export const ITEMS: Record<ItemId, ItemDef> = {
   gourd: { si: 'පතෝල', icon: '🥒', kg: 0.4, price: 320, kind: 'crop', desc: 'දිග පතෝල.', keepDays: 5 },
   brinjal: { si: 'වම්බටු', icon: '🍆', kg: 0.2, price: 132, kind: 'crop', desc: 'දිළිසෙන වම්බටු.', keepDays: 6 },
   chilli: { si: 'අමු මිරිස්', icon: '🌶️', kg: 0.05, price: 140, kind: 'crop', desc: 'හොඳට සැරයි.', keepDays: 7 },
+  kottu: { si: 'කොත්තු', icon: '🍲', kg: 0.4, price: 220, kind: 'food', desc: 'තලේ උඩින්ම දුන්න උණු කොත්තු එකක්.', sat: 55, protein: 18, keepDays: 1 },
+  tea: { si: 'කිරි තේ', icon: '🍵', kg: 0.2, price: 50, kind: 'food', desc: 'නානාගේ උණු තේ එකක්.', sat: 6, water: 14, keepDays: 1 },
   cashew: { si: 'කජු පුහුලම්', icon: '🥭', kg: 0.1, price: 40, kind: 'food', desc: 'ගෙදර කජු ගසෙන් කැඩූ එකක්.', sat: 6, water: 6, keepDays: 2 },
 };
 export const SHOP_LIST: ItemId[] = ['seedOkra', 'seedBean', 'seedBrinjal', 'seedChilli', 'seedGourd', 'compost', 'rice', 'dhal', 'coconut', 'fishBun', 'biscuit', 'waterBottle'];

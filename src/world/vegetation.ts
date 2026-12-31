@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { BANYAN, BEDS, HOME, HOUSES, PELA, ROCK, SHOP, TANK, TEMPLE, WELL, type P } from './layout';
+import { BANYAN, BEDS, HOME, HOTEL, HOUSES, MADUWA, PILLAR, REED_CLUE, ROCK_CLUE, TAMARIND, TREE_CLUE, PELA, ROCK, SHOP, TANK, TEMPLE, WELL, type P } from './layout';
 import { fbm, Height, noise } from './heightfield';
 import { forestness } from './terrain';
 import { mulberry } from '../core/rng';
@@ -59,7 +59,7 @@ export class Vegetation {
       hibis: { hi: two(loT(0.8, 0.07), cards(blob(4, 0.75, 0.95, 0.75), 13, 1.0, r)), lo: two(loT(0.8, 0.07), loC(1, 1.4, 7)), leaf: red, r: 0.5, h: 1.6 },
     };
     const list: Record<string, { x: number; z: number; s: number; a: number }[]> = {}; const near = (x: number, z: number, p: P, d: number) => Math.hypot(x - p[0], z - p[1]) < d;
-    const ok = (x: number, z: number, m: number) => !H.blocked(x, z, m) && !near(x, z, HOME, 15) && !near(x, z, SHOP, 11) && !near(x, z, BANYAN, 14) && !near(x, z, TEMPLE, 27) && !near(x, z, PELA, 6) && !near(x, z, ROCK, 48) && !near(x, z, WELL, 4) && !near(x, z, [1, -4], 17) && !HOUSES.some((h) => near(x, z, [h.x, h.z], 8)) && !BEDS.some((b) => near(x, z, b, 6));
+    const ok = (x: number, z: number, m: number) => !H.blocked(x, z, m) && !near(x, z, HOME, 15) && !near(x, z, SHOP, 11) && !near(x, z, BANYAN, 14) && !near(x, z, TEMPLE, 27) && !near(x, z, PELA, 6) && !near(x, z, HOTEL, 9) && !near(x, z, MADUWA, 8) && !near(x, z, PILLAR, 7) && ![REED_CLUE, ROCK_CLUE, TREE_CLUE, TAMARIND].some((q) => near(x, z, q, 5)) && !near(x, z, ROCK, 48) && !near(x, z, WELL, 4) && !near(x, z, [1, -4], 17) && !HOUSES.some((h) => near(x, z, [h.x, h.z], 8)) && !BEDS.some((b) => near(x, z, b, 6));
     const put = (k: TreeName, x: number, z: number, s = 1) => { (list[k] ??= []).push({ x, z, s: s * (0.85 + r() * 0.35), a: r() * 6.28 }); const K = this.kinds[k]; if (K.r) { const y = H.at(x, z); col.circ(x, z, K.r * s, y - 1, y + K.h * s); } };
     const tryPut = (k: TreeName, x: number, z: number, s = 1, m = 2) => { if (ok(x, z, m)) put(k, x, z, s); };
     // කැලය සහ ගෙවතු

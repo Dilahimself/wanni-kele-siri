@@ -3,7 +3,7 @@ import { SHOP_LIST, ITEMS } from '../data/items';
 import type { CropId } from '../data/crops';
 import { rollDayWeather } from '../systems/weather';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export interface Slot { id: ItemId; qty: number; /** නරක් වන මුළු පැය ගණන */ exp?: number }
 export interface Bed {
   id: number; tilled: boolean; crop: CropId | null; ageH: number; moisture: number; nutrition: number; weeds: number; damage: number;
@@ -23,8 +23,13 @@ export interface GameState {
   trust: Record<string, number>; talked: Record<string, number>;
   missions: Record<string, { st: MissionStatus; done: string[] }>;
   clues: string[]; flags: Record<string, boolean>; txDone: string[]; ledger: { day: number; text: string }[];
+  /** දැනට දිශාව පෙන්වන මෙහෙයුම */ track: string; voice: 'p1' | 'p2'; txs: Txn[]; loan: Loan | null; loans: number; /** මාලිනීගේ ණය පොත */ tab: { owe: number; due: number }; ending: Ending | null; /** හවුල් අස්වැන්නේ ඊළඟ සැපයුම් දිනය */ supply: { due: number; missed: boolean };
   stats: { harvested: number; sold: number; earned: number; cashewDay: number };
 }
+/** සමිතියේ වගා ණය. පොලිය මුලට එක් වරක් පමණි. */
+export interface Loan { kind: 'samithi' | 'red'; principal: number; interest: number; due: number; at: number; ext: boolean; /** රතු පොත: ඉතිරි වාරික දින */ plan?: number[] }
+export interface Txn { at: number; who: string; what: string; amt: number; bal: number }
+export type Ending = 'bissa' | 'havul' | 'secret';
 export const START_MIN = 5 * 60 + 40;
 export const hourOf = (s: GameState) => (s.minutes / 60) % 24;
 export const dayOf = (s: GameState) => Math.floor(s.minutes / 1440) + 1;
@@ -47,9 +52,9 @@ export function newGame(seed = 20261, look: Partial<Look> = {}): GameState {
     beds: Array.from({ length: 6 }, (_, i) => emptyBed(i + 1)),
     field: { cleared: false, water: 0 },
     shop: { mult: {}, stock: Object.fromEntries(SHOP_LIST.map((i) => [i, ITEMS[i].stock ?? 10])), nextRestock: 4 },
-    trust: { achchi: 60, malini: 35, ruwan: 35, somapala: 35, tharaka: 35, wije: 35, weda: 35, doctor: 35 }, talked: {},
-    missions: { m01: { st: 'accepted', done: [] }, m02: { st: 'locked', done: [] }, m02b: { st: 'locked', done: [] } },
-    clues: [], flags: {}, txDone: [], ledger: [], stats: { harvested: 0, sold: 0, earned: 0, cashewDay: 0 },
+    trust: { achchi: 60, malini: 35, ruwan: 35, somapala: 35, tharaka: 35, wije: 35, weda: 35, doctor: 35, nana: 35, jayasena: 35, niluka: 35, renuka: 35 }, talked: {},
+    missions: { m01: { st: 'accepted', done: [] }, ...Object.fromEntries(['m02', 'm02b', 'm03', 'm04', 'm05', 'm06', 'm07', 'm08', 'm09', 'm10', 'm11', 'm12', 'm13', 'm14', 'm15'].map((m) => [m, { st: 'locked' as MissionStatus, done: [] as string[] }])) },
+    track: '', voice: look.kind === 'girl' ? 'p2' : 'p1', txs: [], loan: null, loans: 0, tab: { owe: 0, due: 0 }, ending: null, supply: { due: 0, missed: false }, clues: [], flags: {}, txDone: [], ledger: [], stats: { harvested: 0, sold: 0, earned: 0, cashewDay: 0 },
   };
   s.weather.next = rollDayWeather(s, 2);
   return s;
