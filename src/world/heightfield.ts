@@ -1,4 +1,4 @@
-import { CANAL, DITCH, FIELDS, HALF, inPoly, PADS, ROADS, ROCK, segDist, smooth, STREAM, TANK, type P } from './layout';
+import { CANAL, DITCH, FIELDS, HALF, inPoly, PADS, ROADS, ROCK, segDist, smooth, STREAM, STRIP, TANK, type P } from './layout';
 export const STEP = 1.5, N = 800, G = N + 1;
 const h2 = (x: number, y: number) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
 export function noise(x: number, z: number) { const X = Math.floor(x), Z = Math.floor(z), fx = x - X, fz = z - Z, u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz); const a = h2(X, Z), b = h2(X + 1, Z), c = h2(X, Z + 1), d = h2(X + 1, Z + 1); return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; }
@@ -61,7 +61,7 @@ export class Height {
       if (er < 1.6) {
         const a = Math.atan2(dz / TANK.rz, dx / TANK.rx), len = Math.hypot(dx, dz), s = ss(-0.42, -0.05, Math.sin(a)), d = ((er - 1.08) * len) / Math.max(er, 0.01);
         if (er < 1) y = Math.min(10.9 - 4 * (1 - er * er) + (fbm(x / 9, z / 9) - 0.5) * 0.35, 11);
-        else { const rim = Math.max(y, 10.9 + (er - 1) * 9); y = lerp(rim, er < 1.08 ? Math.max(y, 10.9) : y, s); if (er < 1.2) y = lerp(Math.max(y, 11.6 - Math.abs(er - 1.04) * 20), y, s); }
+        else { const y0 = y; const rim = Math.max(y, 10.9 + (er - 1) * 9); y = lerp(rim, er < 1.08 ? Math.max(y, 10.9) : y, s); if (er < 1.2) y = lerp(Math.max(y, 11.6 - Math.abs(er - 1.04) * 20), y, s); /* ඈත ඉවුර හෙමින් සාමාන්‍ය බිමට; කලින් මෙතන මීටර් 4ක බිත්තියක් තිබුණා */ y = lerp(y, y0, ss(1.22, 1.58, er)); }
         const p = 1 - ss(2.6, 9, Math.abs(d)); if (p > 0 && s > 0) { y = Math.max(y, lerp(y, BUND_TOP, p * s)); this.bund[k] = p * s; }
       }
       // දිය මාර්ග කැපීම
@@ -72,6 +72,7 @@ export class Height {
   }
   k(x: number, z: number) { return Math.max(0, Math.min(N, Math.round((z + HALF) / STEP))) * G + Math.max(0, Math.min(N, Math.round((x + HALF) / STEP))); }
   at(x: number, z: number) {
+    if (x > 1500) return STRIP.y;
     const fx = Math.max(0, Math.min(N - 0.001, (x + HALF) / STEP)), fz = Math.max(0, Math.min(N - 0.001, (z + HALF) / STEP)), c = Math.floor(fx), r = Math.floor(fz), u = fx - c, v = fz - r, k = r * G + c, H = this.h;
     // ත්‍රිකෝණ බෙදීම දර්ශනයට සමානයි
     return u + v <= 1 ? H[k] + (H[k + 1] - H[k]) * u + (H[k + G] - H[k]) * v : H[k + G + 1] + (H[k + G] - H[k + G + 1]) * (1 - u) + (H[k + 1] - H[k + G + 1]) * (1 - v);

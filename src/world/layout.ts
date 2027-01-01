@@ -124,8 +124,11 @@ export function findBridges(): Bridge[] {
       const [x1, y1] = a[i], [x2, y2] = a[i + 1], [x3, y3] = b[j], [x4, y4] = b[j + 1], d = (x2 - x1) * (y4 - y3) - (y2 - y1) * (x4 - x3);
       if (Math.abs(d) < 1e-9) continue;
       const t = ((x3 - x1) * (y4 - y3) - (y3 - y1) * (x4 - x3)) / d, u = ((x3 - x1) * (y2 - y1) - (y3 - y1) * (x2 - x1)) / d;
-      if (t >= 0 && t < 1 && u >= 0 && u < 1) out.push({ x: x1 + (x2 - x1) * t, z: y1 + (y2 - y1) * t, ang: Math.atan2(x2 - x1, y2 - y1), w: Math.max(2.6, r.w * 0.95), len: w, big: w > 8 });
+      if (t >= 0 && t < 1 && u >= 0 && u < 1) out.push({ x: x1 + (x2 - x1) * t, z: y1 + (y2 - y1) * t, ang: Math.atan2(x2 - x1, y2 - y1), w: w > 8 ? r.w + 0.8 : Math.max(2.6, r.w * 0.95), len: w, big: w > 8 });
     }
   }
   return out;
 }
+
+/** ගමෙන් පිටත කිලෝමීටර් 4ක හිස් පුහුණු පාර. ධාවන වටයේ මෙනුවෙන් යයි. */
+export const STRIP = { x: 3000, z0: -2000, z1: 2000, half: 13, y: 6 }; export const onStrip = (x: number) => x > 1500;

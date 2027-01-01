@@ -1,0 +1,30 @@
+import * as THREE from 'three';
+import type { World } from '../world/world';
+import type { Drive } from './drive';
+import type { VehModel } from '../world/vehmodels';
+import { TRAIL, type VKind } from '../data/vehicles';
+const B = (c: string) => new THREE.MeshBasicMaterial({ color: c, toneMapped: false }), N = 16;
+/** වීදුරුවේ මැද [y, z, ඇලය, උස] */
+const GLASS: Partial<Record<VKind, [number, number, number]>> = { car: [1.06, 0.6, -0.86], cab: [1.34, 1.14, -0.74], van: [1.44, 1.85, -0.58], bus: [1.8, 3.28, -0.15], lorry: [1.68, 2.65, -0.29], bowser: [1.68, 2.55, -0.29] };
+/** සංඥා, තිරිංග සහ පසු පහන්, වයිපර්, පසුපස මඟ රේඛා */
+export class Aids {
+  private lamps = new THREE.Group(); private sig: THREE.Mesh[] = []; private brk: THREE.Mesh[] = []; private rev: THREE.Mesh[] = []; private wip: THREE.Group[] = []; private on: VehModel | null = null; private line: THREE.Mesh; private bar: THREE.Mesh; private work: THREE.SpotLight; gap = 9; private gt = 0; private beep = 0;
+  constructor(private w: World) {
+    const s = new THREE.SphereGeometry(0.055, 8, 6); for (let i = 0; i < 4; i++) this.sig.push(new THREE.Mesh(s, B('#ff9a1a'))); for (let i = 0; i < 2; i++) { this.brk.push(new THREE.Mesh(s, B('#ff2418'))); this.rev.push(new THREE.Mesh(s, B('#fffbe8'))); } this.lamps.add(...this.sig, ...this.brk, ...this.rev);
+    for (let i = 0; i < 2; i++) { const g = new THREE.Group(), m = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.42, 0.02).translate(0, 0.21, 0), new THREE.MeshLambertMaterial({ color: '#111' })); g.add(m); this.wip.push(g); this.lamps.add(g); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 4 * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(N * 4 * 3), 3)); const ix: number[] = []; for (let q = 0; q < 2; q++) for (let i = 0; i < N - 1; i++) { const a = q * N * 2 + i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(ix);
+    this.line = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false })); this.bar = new THREE.Mesh(new THREE.BoxGeometry(1, 0.03, 0.14), new THREE.MeshBasicMaterial({ color: '#ff4a2a', toneMapped: false, fog: false })); for (const m of [this.line, this.bar]) { m.frustumCulled = false; m.visible = false; m.renderOrder = 5; w.scene.add(m); } this.work = new THREE.SpotLight('#fff3d8', 0, 16, 0.8, 0.7, 1); w.scene.add(this.work, this.work.target);
+  }
+  off() { this.lamps.visible = this.line.visible = this.bar.visible = false; this.work.intensity = 0; this.gap = 9; }
+  /** යන වක්‍රය දිගේ පිටුපස හිස් දුර (උපරිම මීටර් 6) */
+  private probe(d: Drive, obs: { x: number; z: number; r?: number }[]) { let x = d.s.x, z = d.s.z, a = d.s.yaw; const k = Math.tan(d.steer) / d.d.wb; for (let s = 0.2; s <= 6; s += 0.2) { a -= 0.2 * k; x -= Math.sin(a) * 0.2; z -= Math.cos(a) * 0.2; if (!d.clear(x, z, a, obs, d.tr)) return s - 0.2; } return 9; }
+  update(dt: number, t: number, d: Drive, m: VehModel, o: { sig: number; haz: boolean; braking: boolean; wipe: number; night: boolean; work: boolean; sensor: boolean; obs: { x: number; z: number; r?: number }[]; beep: () => void }) {
+    const W = d.d.w / 2, L = d.d.l / 2, back = TRAIL[d.kind] && d.kind === 'tractor' ? -L : -L, y = d.d.two ? 0.62 : d.kind === 'cart' ? 0.9 : 0.72, x = d.d.two ? 0.16 : W * 0.86; if (this.on !== m) { this.on = m; m.body.add(this.lamps); [[x, L * 0.86], [-x, L * 0.86], [x, back], [-x, back]].forEach(([a, b], i) => this.sig[i].position.set(a, y, b + (i > 1 ? -0.02 : 0.03))); this.brk.forEach((q, i) => q.position.set((i ? -1 : 1) * x * (d.d.two ? 0.25 : 0.8), y, back - 0.03)); this.rev.forEach((q, i) => q.position.set((i ? -1 : 1) * x * 0.6, y - 0.1, back - 0.03)); }
+    this.lamps.visible = true; const bl = Math.sin(t * 9) > 0, R = d.dir < 0; this.sig.forEach((q, i) => (q.visible = bl && (o.haz || o.sig === (i % 2 ? -1 : 1)))); this.brk.forEach((q) => (q.visible = o.braking)); this.rev.forEach((q) => (q.visible = R && !d.d.two));
+    const G = GLASS[d.kind]; this.wip.forEach((g, i) => { g.visible = !!G; if (!G) return; g.position.set((i ? -1 : 1) * W * 0.4, G[0] - 0.24, G[1] + 0.1); g.rotation.set(G[2], 0, o.wipe ? Math.sin(t * (o.wipe > 1 ? 8 : 4)) * 0.85 : 1.35); });
+    this.line.visible = R; this.bar.visible = false; this.work.intensity = R && o.work && o.night ? 40 : 0; if (!R) { this.gap = 9; return; }
+    this.gt -= dt; if (this.gt <= 0) { this.gt = 0.1; this.gap = this.probe(d, o.obs); } const p = this.line.geometry.attributes.position as THREE.BufferAttribute, c = this.line.geometry.attributes.color as THREE.BufferAttribute, k = Math.tan(d.steer) / d.d.wb, tail = d.kind === 'tractor' ? 5.3 : d.kind === 'hand' ? 2.1 : L; let px = d.s.x, pz = d.s.z, a = d.s.yaw, n = 0; const len = 6, put = (i: number) => { const s = (i / (N - 1)) * len, col = s < 1 ? [1, 0.2, 0.1] : s < 2.6 ? [1, 0.75, 0.1] : [0.2, 1, 0.45]; for (let q = 0; q < 2; q++) for (let e = 0; e < 2; e++) { const o1 = (q ? -1 : 1) * (W + 0.05 + e * 0.11), X = px - Math.sin(a) * tail + Math.cos(a) * o1, Z = pz - Math.cos(a) * tail - Math.sin(a) * o1, j = q * N * 2 + i * 2 + e; p.setXYZ(j, X, this.w.ground(X, Z, d.y + 0.5) + 0.07, Z); c.setXYZ(j, col[0], col[1], col[2]); } };
+    for (let i = 0; i < N; i++) { put(i); const h = len / (N - 1); a -= h * k; px -= Math.sin(a) * h; pz -= Math.cos(a) * h; if (this.gap < 6 && i * h < this.gap && (i + 1) * h >= this.gap) n = i; } p.needsUpdate = c.needsUpdate = true;
+    if (this.gap < 6) { const s = this.gap, b = d.s.yaw - s * k, mid = d.s.yaw - (s * k) / 2, X = d.s.x - Math.sin(mid) * s - Math.sin(b) * tail, Z = d.s.z - Math.cos(mid) * s - Math.cos(b) * tail; this.bar.visible = true; this.bar.position.set(X, this.w.ground(X, Z, d.y + 0.5) + 0.09, Z); this.bar.rotation.y = b; this.bar.scale.x = d.d.w + 0.3; this.beep -= dt; if (o.sensor && d.v > 0.05 && this.beep <= 0) { this.beep = 0.12 + this.gap * 0.14; o.beep(); } } void n;
+  }
+}

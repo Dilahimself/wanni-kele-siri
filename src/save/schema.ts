@@ -18,7 +18,7 @@ export function unpack(raw: unknown): { ok: true; save: SaveFile } | { ok: false
     if (!num(s.minutes, 0, 1e8) || !num(s.money, 0, 1e9) || !num(s.rng, 0, 2 ** 32) || !num(s.tank.store, 0, 1000)) return bad('සුරැකුමේ අගයන් වැරදියි.');
     if (!Array.isArray(s.bag) || s.bag.length > 20 || !s.bag.every((b) => Object.hasOwn(ITEMS, b.id) && num(b.qty, 1, 999))) return bad('සුරැකුමේ බඩු මල්ල හානි වෙලා.');
     if (!Array.isArray(s.beds) || s.beds.length > 60 || !s.beds.every((b) => (b.crop === null || Object.hasOwn(CROPS, b.crop)) && num(b.moisture, 0, 100) && num(b.ageH, 0, 1e5))) return bad('සුරැකුමේ වගා විස්තර හානි වෙලා.');
-    if (!num(s.pos.x, -700, 700) || !num(s.pos.z, -700, 700) || !num(s.pos.yaw, -1e6, 1e6)) return bad('සුරැකුමේ ස්ථානය වැරදියි.');
+    if (!num(s.pos.x, -700, 3100) || !num(s.pos.z, -2100, 2100) || !num(s.pos.yaw, -1e6, 1e6)) return bad('සුරැකුමේ ස්ථානය වැරදියි.');
     if (!['health', 'stamina', 'food', 'water', 'rest', 'protein'].every((k) => num((s.needs as unknown as Record<string, unknown>)[k], 0, 100))) return bad('සුරැකුමේ ශරීර ලකුණු වැරදියි.');
     if (typeof s.look.name !== 'string' || !['boy', 'girl'].includes(s.look.kind)) return bad('සුරැකුමේ චරිතය හානි වෙලා.');
     s.look.name = s.look.name.slice(0, 16);
