@@ -32,8 +32,8 @@ export function stepWorldHour(s: GameState, hour: number): string[] {
 }
 export function stepNeedsHour(s: GameState, asleep: boolean, hardSun = false) {
   const n = s.needs;
-  if (asleep) { n.rest = clamp(n.rest + 12); n.food = clamp(n.food - 1.5); n.water = clamp(n.water - 1.8); n.health = clamp(n.health + (n.food > 15 && n.water > 15 ? 2 : 0)); }
-  else { n.food = clamp(n.food - 3); n.water = clamp(n.water - 4 - (hardSun ? 2 : 0)); n.rest = clamp(n.rest - 4); }
+  if (asleep) { n.food = clamp(n.food - 1.5); n.water = clamp(n.water - 1.8); n.health = clamp(n.health + (n.food > 15 && n.water > 15 ? 2 : 0)); }
+  else { n.food = clamp(n.food - 3); n.water = clamp(n.water - 4 - (hardSun ? 2 : 0)); }
   if (n.food <= 0 || n.water <= 0) { n.starveH++; if (n.starveH > 1) n.health = clamp(n.health - 6); } else n.starveH = 0;
 }
 /** මිනිත්තු ගණනක් ඉදිරියට. පැය මායිම් සියල්ල පියවරෙන් පියවර ගණනය කරයි. */

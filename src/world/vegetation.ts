@@ -8,6 +8,9 @@ import { texBanana, texFrond, texLeaves, texWood } from './tex';
 import type { Colliders } from './colliders';
 import { U } from './env';
 const BG = THREE.BufferGeometry; type Rand = () => number;
+import { STOPS, TREASURES } from '../systems/treasure';
+/** නිධන් පෙට්ටි සහ බස් නැවතුම් වැහෙන්න ගස් නෑ */
+const CLEAR = [...TREASURES, ...STOPS].map((t) => t.at);
 export function paintGeo(g: THREE.BufferGeometry, f: (x: number, y: number, z: number) => THREE.Color) { const p = g.attributes.position, c = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const k = f(p.getX(i), p.getY(i), p.getZ(i)); c.set([k.r, k.g, k.b], i * 3); } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g; }
 const C = new THREE.Color();
 function tube(pts: THREE.Vector3[], rad: (t: number) => number, seg: number, sides: number, col: string) {
@@ -59,7 +62,7 @@ export class Vegetation {
       hibis: { hi: two(loT(0.8, 0.07), cards(blob(4, 0.75, 0.95, 0.75), 13, 1.0, r)), lo: two(loT(0.8, 0.07), loC(1, 1.4, 7)), leaf: red, r: 0.5, h: 1.6 },
     };
     const list: Record<string, { x: number; z: number; s: number; a: number }[]> = {}; const near = (x: number, z: number, p: P, d: number) => Math.hypot(x - p[0], z - p[1]) < d;
-    const ok = (x: number, z: number, m: number) => !H.blocked(x, z, m) && !near(x, z, HOME, 15) && !near(x, z, SHOP, 11) && !near(x, z, BANYAN, 14) && !near(x, z, TEMPLE, 27) && !near(x, z, PELA, 6) && !near(x, z, HOTEL, 9) && !near(x, z, JLOT, 14) && !near(x, z, SLOT, 15) && !near(x, z, GROUND, 15) && !near(x, z, MARKET, 12) && !near(x, z, KITE, 11) && !near(x, z, HOP, 6) && !near(x, z, KAMATHA, 10) && !near(x, z, MILL, 9) && !near(x, z, MADUWA, 8) && !near(x, z, PILLAR, 7) && ![REED_CLUE, ROCK_CLUE, TREE_CLUE, TAMARIND].some((q) => near(x, z, q, 5)) && !near(x, z, ROCK, 48) && !near(x, z, WELL, 4) && !near(x, z, [1, -4], 17) && !HOUSES.some((h) => near(x, z, [h.x, h.z], 8)) && !BEDS.some((b) => near(x, z, b, 6));
+    const ok = (x: number, z: number, m: number) => !H.blocked(x, z, m) && !near(x, z, HOME, 15) && !near(x, z, SHOP, 11) && !near(x, z, BANYAN, 14) && !near(x, z, TEMPLE, 27) && !near(x, z, PELA, 6) && !near(x, z, HOTEL, 9) && !near(x, z, JLOT, 14) && !near(x, z, SLOT, 15) && !near(x, z, GROUND, 15) && !CLEAR.some((p) => near(x, z, p, 3.6)) && !near(x, z, MARKET, 12) && !near(x, z, KITE, 11) && !near(x, z, HOP, 6) && !near(x, z, KAMATHA, 10) && !near(x, z, MILL, 9) && !near(x, z, MADUWA, 8) && !near(x, z, PILLAR, 7) && ![REED_CLUE, ROCK_CLUE, TREE_CLUE, TAMARIND].some((q) => near(x, z, q, 5)) && !near(x, z, ROCK, 48) && !near(x, z, WELL, 4) && !near(x, z, [1, -4], 17) && !HOUSES.some((h) => near(x, z, [h.x, h.z], 8)) && !BEDS.some((b) => near(x, z, b, 6));
     const put = (k: TreeName, x: number, z: number, s = 1) => { (list[k] ??= []).push({ x, z, s: s * (0.85 + r() * 0.35), a: r() * 6.28 }); const K = this.kinds[k]; if (K.r) { const y = H.at(x, z); col.circ(x, z, K.r * s, y - 1, y + K.h * s); } };
     const tryPut = (k: TreeName, x: number, z: number, s = 1, m = 2) => { if (ok(x, z, m)) put(k, x, z, s); };
     // කැලය සහ ගෙවතු

@@ -1,5 +1,5 @@
 import type { Sound } from './audio';
-import { fileOf, LINES, mouthAt, type Mouth, type PV } from '../data/voice';
+import { fileOf, hasVoice, LINES, mouthAt, type Mouth, type PV } from '../data/voice';
 /** පටිගත කළ දෙබස්. ගොනුවක් නැතත් පෙළෙන් ඉදිරියට යයි. */
 export class Voice {
   private cache = new Map<string, Promise<AudioBuffer | null>>(); private src: AudioBufferSourceNode | null = null; private an: AnalyserNode | null = null; private buf = new Float32Array(512); private t0 = 0; private n = 0; private open = 0;
@@ -11,10 +11,10 @@ export class Voice {
     return p;
   }
   /** ඊළඟ දර්ශනයේ හඬ පමණක් කලින් ගෙන්වයි */
-  preload(ids: string[]) { if (this.s.ctx && this.s.vols.voice > 0) for (const id of ids) if (LINES[id]) void this.get(fileOf(id, this.pv)); }
+  preload(ids: string[]) { if (this.s.ctx && this.s.vols.voice > 0) for (const id of ids) if (hasVoice(id, this.pv)) void this.get(fileOf(id, this.pv)); }
   /** හඬ අවසන් වූ විට ඉටු වේ. true = සැබැවින්ම වාදනය විය. */
   async play(id: string, delay = 0.25): Promise<boolean> {
-    this.stop(); const l = LINES[id], c = this.s.ctx; if (!l || !c || this.s.vols.voice <= 0) return false; const n = ++this.n, pv = this.pv, b = await this.get(fileOf(id, pv)); if (!b || n !== this.n || c.state !== 'running') return false;
+    this.stop(); const l = LINES[id], c = this.s.ctx; if (!l || !c || !hasVoice(id, this.pv) || this.s.vols.voice <= 0) return false; const n = ++this.n, pv = this.pv, b = await this.get(fileOf(id, pv)); if (!b || n !== this.n || c.state !== 'running') return false;
     const src = c.createBufferSource(), an = c.createAnalyser(); an.fftSize = 512; src.buffer = b; src.connect(an).connect(this.s.bus.voice); this.src = src; this.an = an; this.t0 = c.currentTime + delay; this.now = { id, pv }; this.s.duck(true); src.start(this.t0);
     return new Promise((r) => { src.onended = () => { if (this.src === src) { this.src = this.an = null; this.now = null; this.s.duck(false); } r(true); }; });
   }

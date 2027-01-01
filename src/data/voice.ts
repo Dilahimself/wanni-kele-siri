@@ -8,6 +8,8 @@ export const VOICE_WHO: Record<string, { si: string; npc?: string }> = {
 export interface Line { v: string; t: string; /** හඬ → [තත්පර, වචන ආරම්භ වේලාවන්] */ a: Record<string, [number, number[]]> }
 export const LINES = raw as unknown as Record<string, Line>;
 export type PV = 'p1' | 'p2';
+/** මේ හඬින් පටිගත කර තිබේද? */
+export const hasVoice = (id: string, pv: PV) => { const l = LINES[id]; return !!l && !!l.a[l.v === 'p' ? pv : l.v]; };
 export const fileOf = (id: string, pv: PV) => `${id}_${LINES[id].v === 'p' ? pv : LINES[id].v}`;
 export type Mouth = 'a' | 'i' | 'u' | 'm';
 /** සිංහල වචනයක හඬ අනුව තොල් හැඩ පෙළ */

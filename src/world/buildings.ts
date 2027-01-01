@@ -22,8 +22,9 @@ export class Batch {
 export const quad = (p: number[][], uv: number[][]) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 1, 2, 0, 2, 3].flatMap((i) => p[i]), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 2, 0, 2, 3].flatMap((i) => uv[i]), 2)); g.computeVertexNormals(); return g; };
 export const tri = (p: number[][], uv: number[][]) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p.flat(), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv.flat(), 2)); g.computeVertexNormals(); return g; };
 const TS = 0.36;
+import { STOPS, TREASURES } from '../systems/treasure';
 /** ගල් නොවැටෙන්න ඕනෙ කතා තැන් [x, z, අරය] */
-const KEEP: [number, number, number][] = [[...MADUWA, 6], [...HOTEL, 7], [...JLOT, 14], [...SLOT, 15], [...GROUND, 14], [...MARKET, 11], [...KITE, 10], [...HOP, 6], [...KAMATHA, 9], [...MILL, 8], [...PILLAR, 6], [...TREE_CLUE, 4], [...ROCK_CLUE, 4], [...REED_CLUE, 4], [...STEPS, 5], ...[...STAKES, ...DIGS].map((p) => [p[0], p[1], 2.5] as [number, number, number])];
+const KEEP: [number, number, number][] = [...[...TREASURES, ...STOPS].map((t) => [...t.at, 3] as [number, number, number]), [...MADUWA, 6], [...HOTEL, 7], [...JLOT, 14], [...SLOT, 15], [...GROUND, 14], [...MARKET, 11], [...KITE, 10], [...HOP, 6], [...KAMATHA, 9], [...MILL, 8], [...PILLAR, 6], [...TREE_CLUE, 4], [...ROCK_CLUE, 4], [...REED_CLUE, 4], [...STEPS, 5], ...[...STAKES, ...DIGS].map((p) => [p[0], p[1], 2.5] as [number, number, number])];
 /** z දිගේ බෑවුම් දෙකක්. ez0 පිටුපස, ez1 ඉදිරිපස. */
 export function gable(b: Batch, w: number, ez0: number, y0: number, ez1: number, y1: number, ry: number, col: string, mat: Mat = 'tile', rz = 0) {
   const h = w / 2, L1 = Math.hypot(ez1 - rz, ry - y1) * TS, L0 = Math.hypot(rz - ez0, ry - y0) * TS, W = w * TS, t = 0.12;

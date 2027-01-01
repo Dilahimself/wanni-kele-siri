@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest';
+import { newGame } from '../src/core/state';
+import { pack, unpack } from '../src/save/schema';
+import { answer, area, band, canHelp, find, helpStep, STOPS, syncT10, TREASURES, tdef } from '../src/systems/treasure';
+import { along, nextTurn, route, routeLen } from '../src/actors/nav';
+import { Height } from '../src/world/heightfield';
+import { HOME, SHOP, TANK, type P } from '../src/world/layout';
+import { addItem, MAX_SLOTS } from '../src/systems/inventory';
+const H = new Height();
+describe('සීයාගේ රහස් දහය', () => {
+  it('දහයයි, අංක වෙනස්, නිවැරදි උත්තරය තේරීම්වලින්', () => { expect(TREASURES.length).toBe(10); for (const t of TREASURES) { expect(t.ans.every((a) => t.opts.includes(a)), t.id).toBe(true); if (t.id !== 'T10') expect(t.ans.length > 0 || t.dial !== undefined, t.id).toBe(true); } });
+  it('හැම පෙට්ටියක්ම සහ බස් නැවතුමක්ම ගොඩබිම, සමතල, ළඟා විය හැකි තැනක', () => { for (const [n, at] of [...TREASURES.map((t) => [t.id, t.at]), ...STOPS.map((s) => [s.id, s.at])] as [string, P][]) { const k = H.k(...at), h = [0, 1, 2, 3].map((q) => H.at(at[0] + Math.cos(q * 1.57) * 1.2, at[1] + Math.sin(q * 1.57) * 1.2)); expect(H.streamD[k], n).toBeGreaterThan(5); expect(H.canalD[k], n).toBeGreaterThan(2.4); expect(H.fieldIx[k], n).toBe(-1); expect(Math.max(...h) - Math.min(...h), n).toBeLessThan(1.1); expect(Math.hypot((at[0] - TANK.x) / TANK.rx, (at[1] - TANK.z) / TANK.rz), n).toBeGreaterThan(1.02); } });
+  it('නිවැරදි උත්තරයෙන් එක වරයි; වැරදි උත්තරයෙන් මොකවත් අඩු වෙන්නේ නෑ', () => { const s = newGame(), b = JSON.stringify([s.money, s.bag]); for (let i = 0; i < 3; i++) expect(answer(s, 'T03', ['2', '7', '4'])).toBe('wrong'); expect(JSON.stringify([s.money, s.bag])).toBe(b); expect(canHelp(s, 'T03')).toBe(true); expect(helpStep('T03', ['4'])).toBe('7'); expect(answer(s, 'T03', ['4', '7', '2'])).toBe('ok'); expect(find(s, 'T03')).toEqual({ ok: true, first: true }); expect(s.tr.bus).toBe(3); expect(s.tr.wind).toBe(true); expect(find(s, 'T03').ok).toBe(false); expect(s.tr.bus).toBe(3); expect(answer(s, 'T02', 68)).toBe('ok'); expect(answer(s, 'T02', 40)).toBe('wrong'); });
+  it('T10 මුලින් හෝ අන්තිමට: 10/10', () => { for (const last of [true, false]) { const s = newGame(); const ids = TREASURES.map((t) => t.id).filter((i) => i !== 'T10'); if (!last) { s.missions.m13.st = 'rewarded'; syncT10(s); } for (const i of ids) find(s, i); if (last) { expect(syncT10(s)).toBeNull(); s.missions.m13.st = 'rewarded'; syncT10(s); } expect(s.tr.found.length).toBe(10); expect(syncT10(s)).toBeNull(); } });
+  it('0.3 සුරැකුම: M13 අවසන් නම් T10 සහ වේගය; නැවත ඇරියත් එකයි', () => { const s = newGame(); s.missions.m13.st = 'rewarded'; s.needs.stamina = 0; const f = pack(s); f.v = 3; const o = f.state as Partial<typeof s>; delete o.tr; delete o.way; const a = unpack(f); if (!a.ok) throw new Error(a.msg); expect(a.save.state.tr.found).toEqual(['T10']); expect(a.save.state.tr.wind).toBe(true); expect(a.save.state.needs.stamina).toBe(100); const b = unpack(pack(a.save.state)); if (!b.ok) throw new Error(); expect(b.save.state.tr).toEqual(a.save.state.tr); });
+  it('දුර මට්ටම් 70/35/12/3, මායිමේ එහෙට මෙහෙට පැනීමක් නෑ', () => { expect([90, 69, 34, 11, 2.5].map((d) => band(d, 0))).toEqual([0, 1, 2, 3, 4]); expect(band(73, 1)).toBe(1); expect(band(76, 1)).toBe(0); expect(band(38, 2)).toBe(2); });
+  it('නොසොයාගත් නිධානයක නිවැරදි තැන හෙළි වෙන්නේ නෑ, ප්‍රදේශය ඇතුළේමයි', () => { const s = newGame(); for (const t of TREASURES) { const a = area(s, t.id), d = Math.hypot(a.at[0] - t.at[0], a.at[1] - t.at[1]); expect(d).toBeGreaterThan(8); expect(d).toBeLessThan(a.r); } find(s, 'T06'); expect(area(s, 'T01').r).toBeLessThan(30); });
+  it('T09 ලැබුණාම මල්ලේ කොටු 20යි', () => { const s = newGame(); s.bag = Array.from({ length: MAX_SLOTS }, () => ({ id: 'okra' as const, qty: 1, exp: 1 })); expect(addItem(s, 'torch', 1)).toBe(false); find(s, 'T09'); expect(addItem(s, 'torch', 1)).toBe(true); });
+});
+describe('මඟ පෙන්වීම', () => {
+  it('ගෙදර සිට කඩේට: පාර දිගේ, හැරීම් එක්ක', () => { const p: P[] = [[HOME[0], HOME[1] + 9], ...route([HOME[0], HOME[1] + 9], SHOP)], L = routeLen(p); expect(L).toBeGreaterThan(Math.hypot(HOME[0] - SHOP[0], HOME[1] + 9 - SHOP[1])); let d = 0, n = 0; for (; d < L - 1; d += 3) { const q = along(p, d); expect(q).not.toBeNull(); n++; } expect(n).toBeGreaterThan(20); expect(along(p, L + 5)).toBeNull(); });
+  it('ඊළඟ හැරීමේ පැත්ත සහ දුර', () => { const a = nextTurn([[0, 0], [0, 20], [0, 40], [20, 40], [40, 40]]); /* +z සිට +x දෙසට: වමට */ expect(a).toMatchObject({ d: 40, side: 'L' }); expect(nextTurn([[0, 0], [0, 30], [-30, 30], [-60, 30]])).toMatchObject({ side: 'R' }); expect(nextTurn([[0, 0], [0, 50], [1, 90]])).toBeNull(); });
+  it('බස් නැවතුම් සහ නිධන් ප්‍රදේශ හැම එකකටම මාර්ගයක් ඇත', () => { for (const s of STOPS) expect(routeLen(route([0, 0], s.at))).toBeLessThan(900); expect(tdef('T05').si).toContain('දැති'); });
+});

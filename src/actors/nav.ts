@@ -15,3 +15,11 @@ export function route(a: P, b: P): P[] {
   const path: P[] = []; for (let c: number | undefined = E; c !== undefined; c = from.get(c)) path.unshift(nodes[c]); if (path.length > 1 && Math.hypot(path[1][0] - s[0], path[1][1] - s[1]) < Math.hypot(path[1][0] - path[0][0], path[1][1] - path[0][1])) path.shift(); return [...pre, ...path, ...post];
 }
 export const routeLen = (p: P[]) => p.reduce((s, q, i) => s + (i ? Math.hypot(q[0] - p[i - 1][0], q[1] - p[i - 1][1]) : 0), 0);
+
+/** ගමන් මාර්ගයේ ඊළඟ හැරීම: දුර සහ පැත්ත */
+export function nextTurn(p: P[], look = 140): { d: number; side: 'L' | 'R' } | null {
+  let l = 0; for (let i = 1; i < p.length - 1; i++) { const a = p[i - 1], b = p[i]; l += Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > look) return null; let e = 0, m = 0; const y0 = Math.atan2(b[0] - a[0], b[1] - a[1]); for (let j = i; j < p.length - 1 && m < 16; j++) { const c = p[j], n = p[j + 1]; m += Math.hypot(n[0] - c[0], n[1] - c[1]); const y = Math.atan2(n[0] - c[0], n[1] - c[1]); e = Math.atan2(Math.sin(y - y0), Math.cos(y - y0)); if (Math.abs(e) > 0.75) return { d: l, side: e > 0 ? 'L' : 'R' }; } }
+  return null;
+}
+/** මාර්ගයේ දෙන ලද දුරක ලක්ෂ්‍යය සහ දිශාව */
+export function along(p: P[], d: number): { x: number; z: number; yaw: number } | null { for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d <= l && l > 0) { const t = d / l; return { x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, yaw: Math.atan2(b[0] - a[0], b[1] - a[1]) }; } d -= l; } return null; }
